@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Turbo Moto 3D</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for racing styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Include Three.js via highly-cached CDN for GPU 3D rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- Container untuk Three.js canvas WebGL -->
+    <div id="game-container"></div>
+    
+    <!-- Speed blur overlay (untuk efek nitro) -->
+    <div id="speed-blur"></div>
+
+    <!-- HUD Overlay saat game sedang berjalan -->
+    <div id="hud">
+        <!-- Informasi Score & Statistik -->
+        <div class="hud-top">
+            <div class="hud-panel score-panel">
+                <span class="label">SCORE</span>
+                <span id="score-val" class="value">00000</span>
+            </div>
+            
+            <div class="hud-panel coin-panel">
+                <span class="label">COINS</span>
+                <span id="coin-val" class="value">0</span>
+            </div>
+
+            <div class="hud-panel speed-panel">
+                <span class="label">SPEED</span>
+                <div class="speed-container">
+                    <span id="speed-val" class="value">0</span>
+                    <span class="unit">KM/H</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nitro Meter (Tengah Bawah) -->
+        <div class="nitro-panel">
+            <span class="nitro-label">NITRO BOOST</span>
+            <div class="nitro-bar-container">
+                <div id="nitro-bar"></div>
+                <div class="nitro-glow"></div>
+            </div>
+            <span class="nitro-hint">TEKAN GAS + REM BERSAMAAN ATAU TAB TOMBOL NITRO</span>
+        </div>
+
+        <!-- Minimap di pojok kanan atas -->
+        <div id="minimap-container">
+            <div class="minimap-title">TRAFFIC MINIMAP</div>
+            <canvas id="minimap" width="120" height="180"></canvas>
+        </div>
+
+        <!-- Panel Info Tambahan / Indikator Lingkungan -->
+        <div class="hud-right-panel">
+            <div class="hud-indicator" id="time-indicator">
+                <span id="env-text">SIANG</span>
+            </div>
+            <div class="hud-indicator text-small">
+                <span>TOP: <span id="top-speed-hud">0</span> KM/H</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- On-screen mobile touch controls -->
+    <div id="controls">
+        <!-- Kiri / Kanan di sisi kiri layar -->
+        <div class="control-group steer-group">
+            <button class="btn-control action-btn active-state" id="btn-left" aria-label="Kiri">
+                <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+            </button>
+            <button class="btn-control action-btn active-state" id="btn-right" aria-label="Kanan">
+                <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </button>
+        </div>
+
+        <!-- Gas / Rem & Nitro di sisi kanan layar -->
+        <div class="control-group drive-group">
+            <!-- Tombol Nitro Khusus -->
+            <button class="btn-control nitro-btn active-state" id="btn-nitro" aria-label="Nitro Boost">
+                <div class="nitro-icon-flame">🔥</div>
+                <span>NITRO</span>
+            </button>
+            
+            <button class="btn-control action-btn active-state" id="btn-brake" aria-label="Rem">
+                <span class="btn-text">REMDRIFT</span>
+            </button>
+            
+            <button class="btn-control action-btn active-state" id="btn-gas" aria-label="Gas">
+                <span class="btn-text">GAS</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN START MENU -->
+    <div id="start-menu" class="overlay">
+        <div class="menu-content">
+            <div class="logo-area">
+                <h1 class="logo-title">TURBO MOTO</h1>
+                <h2 class="logo-subtitle">3D STREET RACING</h2>
+                <div class="logo-bar"></div>
+            </div>
+
+            <!-- Panel Pengaturan Game (Konfigurasi Motor & Lingkungan) -->
+            <div class="setup-grid">
+                <!-- Pilihan Warna Motor -->
+                <div class="setup-box">
+                    <h3>WARNA MOTOR</h3>
+                    <div class="customizer-options" id="color-options">
+                        <button class="color-btn selected" data-color="0xff3b30" style="background-color: #ff3b30;"></button>
+                        <button class="color-btn" data-color="0x00f2fe" style="background-color: #00f2fe;"></button>
+                        <button class="color-btn" data-color="0xffcc00" style="background-color: #ffcc00;"></button>
+                        <button class="color-btn" data-color="0x4cd964" style="background-color: #4cd964;"></button>
+                        <button class="color-btn" data-color="0xaf52de" style="background-color: #af52de;"></button>
+                    </div>
+                </div>
+
+                <!-- Pilihan Waktu (Siang / Sore / Malam) -->
+                <div class="setup-box">
+                    <h3>SUASANA JALAN</h3>
+                    <div class="customizer-options" id="time-options">
+                        <button class="time-btn selected" data-time="day">SIANG</button>
+                        <button class="time-btn" data-time="sunset">SENJA</button>
+                        <button class="time-btn" data-time="night">MALAM</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Petunjuk Bermain & Kontrol -->
+            <div class="controls-hint">
+                <p><strong>Cara Bermain:</strong> Kemudikan motor menghindari lalu lintas mobil. Kumpulkan koin emas untuk menambah skor dan mengisi Nitro. Aktifkan nitro dengan menahan tombol GAS + NITRO.</p>
+            </div>
+
+            <!-- Start Button -->
+            <button id="btn-start" class="btn-primary">MULAI BALAPAN</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="game-over-screen" class="overlay hidden">
+        <div class="menu-content game-over-box">
+            <h1 class="game-over-title">CRASH!</h1>
+            <p class="game-over-subtitle">Anda Mengalami Kecelakaan Hebat</p>
+            
+            <div class="stats-card">
+                <div class="stat-row">
+                    <span>Skor Terakhir:</span>
+                    <strong id="final-score">0</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Koin Dikumpulkan:</span>
+                    <strong id="final-coins">0</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Kecepatan Tertinggi:</span>
+                    <strong id="final-topspeed">0 KM/H</strong>
+                </div>
+                <div class="stat-row highlight">
+                    <span>REKOR TERBAIK:</span>
+                    <strong id="high-score">0</strong>
+                </div>
+            </div>
+
+            <div class="game-over-actions">
+                <button id="btn-restart" class="btn-primary">BALAPAN LAGI</button>
+                <button id="btn-back-menu" class="btn-secondary">MENU UTAMA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Game Logic -->
+    <script src="script.js"></script>
+</body>
+</html>

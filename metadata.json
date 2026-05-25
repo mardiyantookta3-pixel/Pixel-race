@@ -1,0 +1,6 @@
+{
+  "name": "Turbo Moto 3D",
+  "description": "Game balapan motor 3D sederhana untuk Android menggunakan Three.js di WebView.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

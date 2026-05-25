@@ -1,0 +1,746 @@
+/* General Stylesheet untuk Turbo Moto 3D */
+/* Dioptimalkan khusus untuk Android WebView & Integrasi Touch */
+
+:root {
+    --primary: #00f2fe;
+    --primary-glow: rgba(0, 242, 254, 0.4);
+    --accent: #ff3b30;
+    --accent-glow: rgba(255, 59, 48, 0.4);
+    --gold: #ffcc00;
+    --gold-glow: rgba(255, 204, 0, 0.5);
+    --bg-dark: rgba(10, 10, 15, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #050508;
+    font-family: 'Rajdhani', sans-serif;
+    color: #ffffff;
+}
+
+/* Container untuk Canvas WebGL Three.js */
+#game-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* Speed Blur (Efek Nitro) */
+#speed-blur {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(circle, transparent 40%, rgba(0, 242, 254, 0.15) 80%, rgba(0, 242, 254, 0.4) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: scale(1.1);
+}
+
+#speed-blur.active {
+    opacity: 1;
+    transform: scale(1);
+    animation: speedWarpTunnel 1s infinite alternate;
+}
+
+@keyframes speedWarpTunnel {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.05); opacity: 1; }
+}
+
+/* HUD Overlay */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+    padding: 16px 24px;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+/* HUD Top Bar */
+.hud-top {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 16px;
+}
+
+.hud-panel {
+    background: var(--bg-dark);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 8px;
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    min-width: 100px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.hud-panel .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #888899;
+    letter-spacing: 1.5px;
+}
+
+.hud-panel .value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+/* Score Panel neon glow */
+.score-panel {
+    border-left: 3px solid var(--primary);
+}
+.score-val {
+    color: var(--primary);
+}
+
+/* Coin Panel glow */
+.coin-panel {
+    border-left: 3px solid var(--gold);
+}
+.coin-panel .value {
+    color: var(--gold);
+    text-shadow: 0 0 8px var(--gold-glow);
+}
+
+/* Speed Panel */
+.speed-panel {
+    border-left: 3px solid #ff007f;
+    min-width: 130px;
+}
+.speed-container {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+#speed-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px;
+    color: #fff;
+    font-style: italic;
+}
+.speed-panel .unit {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff007f;
+}
+
+/* Minimap di pojok kanan atas */
+#minimap-container {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    right: calc(24px + env(safe-area-inset-right));
+    background: var(--bg-dark);
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 0 15px var(--primary-glow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+}
+.minimap-title {
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1px;
+    font-family: 'Orbitron', Arial;
+}
+#minimap {
+    background: #08080f;
+    border-radius: 6px;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.8);
+    display: block;
+}
+
+/* Panel Info Tambahan */
+.hud-right-panel {
+    position: absolute;
+    top: 225px;
+    right: 24px;
+    right: calc(24px + env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+.hud-indicator {
+    background: rgba(10, 10, 15, 0.7);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 1px;
+}
+.text-small {
+    font-size: 10px;
+    color: #bbb;
+}
+#time-indicator {
+    border-left: 3px solid #ff9500;
+    color: #ff9500;
+}
+
+/* Nitro Boost Panel (Tengah Bawah, di atas tombol) */
+.nitro-panel {
+    align-self: center;
+    width: 280px;
+    background: rgba(5, 5, 10, 0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 80px; /* Jarak untuk tombol kemudi */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+}
+
+.nitro-label {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--primary);
+    margin-bottom: 2px;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.nitro-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+#nitro-bar {
+    width: 80%; /* Dinamis */
+    height: 100%;
+    background: linear-gradient(90deg, #0055ff, var(--primary));
+    border-radius: 4px;
+    transition: width 0.1s linear;
+}
+
+.nitro-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: 0 0 10px var(--primary-glow);
+    pointer-events: none;
+}
+
+.nitro-hint {
+    font-size: 7px;
+    color: #777;
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+}
+
+
+/* CONTROLS (TOMBOL PEGASUS RACING) */
+#controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none; /* Supaya canvas tetap bisa menerima event jika perlu */
+    box-sizing: border-box;
+}
+
+.control-group {
+    position: absolute;
+    bottom: 0;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 32px 24px 32px;
+    pointer-events: auto; /* Aktifkan klik di sini */
+}
+
+/* Sisi Kiri (Steering / Kemudi) */
+.steer-group {
+    left: 0;
+    padding-left: calc(32px + env(safe-area-inset-left));
+}
+
+/* Sisi Kanan (Gas, Rem & Nitro) */
+.drive-group {
+    right: 0;
+    padding-right: calc(32px + env(safe-area-inset-right));
+}
+
+/* Tombol Kontrol Kustom */
+.btn-control {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(15, 15, 25, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    outline: none;
+    transition: background 0.1s ease, border-color 0.1s ease, transform 0.1s ease;
+    cursor: pointer;
+}
+
+.btn-control svg {
+    width: 36px;
+    height: 36px;
+    fill: currentColor;
+}
+
+/* Tombol Kiri Kanan Spesifik */
+#btn-left {
+    border-left: 4px solid var(--primary);
+}
+#btn-left:active {
+    background: rgba(0, 242, 254, 0.25);
+    border-color: var(--primary);
+    transform: scale(0.92);
+    box-shadow: 0 0 15px var(--primary-glow);
+}
+
+#btn-right {
+    border-right: 4px solid var(--primary);
+}
+#btn-right:active {
+    background: rgba(0, 242, 254, 0.25);
+    border-color: var(--primary);
+    transform: scale(0.92);
+    box-shadow: 0 0 15px var(--primary-glow);
+}
+
+/* Tombol Nitro Spesifik */
+.nitro-btn {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 149, 0, 0.2);
+    border: 2px solid #ff9500;
+    border-radius: 12px;
+    margin-right: 8px;
+    flex-direction: column;
+    gap: 2px;
+}
+.nitro-btn span {
+    font-size: 8px;
+    font-weight: 900;
+    font-family: 'Orbitron', sans-serif;
+    color: #ff9500;
+}
+.nitro-icon-flame {
+    font-size: 18px;
+}
+.nitro-btn:active, .nitro-btn.active-nitro {
+    background: rgba(255, 149, 0, 0.45);
+    box-shadow: 0 0 20px rgba(255, 149, 0, 0.6);
+    transform: scale(0.92);
+}
+
+/* Tombol Rem & Gas Kemudi */
+#btn-brake {
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+    background: rgba(255, 59, 48, 0.2);
+    border: 2.5px solid var(--accent);
+}
+#btn-brake:active {
+    background: rgba(255, 59, 48, 0.4);
+    border-color: #ff453a;
+    transform: scale(0.9);
+    box-shadow: 0 0 18px var(--accent-glow);
+}
+
+#btn-gas {
+    width: 90px;
+    height: 90px;
+    border-radius: 18px;
+    background: rgba(0, 242, 254, 0.15);
+    border: 3px solid var(--primary);
+}
+#btn-gas:active {
+    background: rgba(0, 242, 254, 0.35);
+    border-color: #00f2fe;
+    transform: scale(0.9);
+    box-shadow: 0 0 25px var(--primary-glow);
+}
+
+.btn-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+#btn-gas .btn-text {
+    font-size: 18px;
+    text-shadow: 0 0 5px #ffffff;
+}
+#btn-brake .btn-text {
+    color: var(--accent);
+}
+
+
+/* OVERLAYS (START SCREEN & GAME OVER SCREEN) */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: radial-gradient(circle at center, rgba(15, 15, 25, 0.94) 30%, rgba(5, 5, 10, 0.98) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+    overflow-y: auto;
+}
+
+.overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.menu-content {
+    background: rgba(20, 20, 30, 0.6);
+    border: 1.5px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,255,255,0.02);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 580px;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-top: 3px solid var(--primary);
+}
+
+/* Logo Area */
+.logo-area {
+    margin-bottom: 20px;
+    width: 100%;
+}
+.logo-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #ffffff 50%, var(--primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    font-style: italic;
+    line-height: 1;
+}
+.logo-subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #ff3b30;
+    margin-top: 4px;
+}
+.logo-bar {
+    width: 80px;
+    height: 3px;
+    background: #ff3b30;
+    margin: 8px auto 0 auto;
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Customizer Grid */
+.setup-grid {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.setup-box {
+    flex: 1;
+    background: rgba(10, 10, 15, 0.6);
+    border: 1.5px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.setup-box h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #aaa;
+    margin-bottom: 12px;
+}
+
+/* Mini customizers */
+.customizer-options {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+}
+
+/* Color Circle Buttons */
+.color-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    transition: transform 0.2s, border-color 0.2s;
+}
+.color-btn.selected {
+    border-color: #ffffff;
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(255,255,255,0.8);
+}
+
+/* Time of Day Customizer */
+.time-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #bbb;
+    padding: 6px 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+}
+.time-btn.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #050508;
+    font-weight: 950;
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
+/* Buttons */
+.btn-primary {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #020205;
+    background: linear-gradient(135deg, #00f2fe, #4facfe);
+    border: none;
+    border-radius: 30px;
+    padding: 14px 44px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px var(--primary-glow);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:active {
+    transform: scale(0.95);
+    box-shadow: 0 2px 8px var(--primary-glow);
+}
+
+.btn-secondary {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #fff;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-secondary:active {
+    transform: scale(0.95);
+    background: rgba(255,255,255,0.15);
+}
+
+/* Hint */
+.controls-hint {
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    max-width: 480px;
+}
+.controls-hint p {
+    font-size: 11px;
+    color: #99a;
+    line-height: 1.5;
+}
+.controls-hint strong {
+    color: #eee;
+}
+
+/* GAME OVER OVERLAY */
+.game-over-box {
+    border-top: 3px solid var(--accent);
+}
+.game-over-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(255, 59, 48, 0.4);
+    font-style: italic;
+}
+.game-over-subtitle {
+    font-size: 14px;
+    color: #aaa;
+    margin-top: 4px;
+    margin-bottom: 18px;
+    font-weight: 700;
+}
+
+.stats-card {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    padding: 12px 20px;
+    margin-bottom: 22px;
+}
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.05);
+    font-size: 14px;
+    color: #ccc;
+}
+.stat-row:last-child {
+    border-bottom: none;
+}
+.stat-row strong {
+    font-family: 'Orbitron', sans-serif;
+    color: #fff;
+}
+.stat-row.highlight {
+    font-weight: 700;
+    color: var(--gold);
+}
+.stat-row.highlight strong {
+    color: var(--gold);
+    text-shadow: 0 0 5px var(--gold-glow);
+}
+
+.game-over-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.game-over-actions .btn-primary {
+    background: linear-gradient(135deg, #ff3b30, #ff453a);
+    box-shadow: 0 6px 20px rgba(255, 59, 48, 0.3);
+}
+
+/* Responsive Scaling for Android Tablet support */
+@media (max-height: 400px) {
+    .menu-content {
+        padding: 14px 20px;
+    }
+    .logo-title {
+        font-size: 28px;
+    }
+    .logo-subtitle {
+        font-size: 11px;
+    }
+    .setup-grid {
+        margin-bottom: 10px;
+    }
+    .controls-hint {
+        margin-bottom: 12px;
+        padding: 6px 10px;
+    }
+    .btn-primary {
+        font-size: 14px;
+        padding: 8px 30px;
+    }
+    .control-group {
+        height: 90px;
+    }
+    .btn-control {
+        width: 58px;
+        height: 58px;
+    }
+    #btn-gas {
+        width: 72px;
+        height: 72px;
+    }
+    #btn-right svg, #btn-left svg {
+        width: 24px;
+        height: 24px;
+    }
+    .nitro-panel {
+        margin-bottom: 50px;
+    }
+    #minimap-container {
+        top: 8px;
+        right: 12px;
+    }
+    .hud-right-panel {
+        top: 215px;
+    }
+}
